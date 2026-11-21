@@ -110,5 +110,7 @@ cask "1password-cli"
 cask "android-commandlinetools"
 # Toolset to implement parts of Android apps in native code
 cask "android-ndk"
+# DBX: lightweight GUI client for Postgres, MySQL, SQLite, Redis and more
+cask "dbx"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"

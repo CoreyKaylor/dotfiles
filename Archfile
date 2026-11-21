@@ -49,4 +49,5 @@ yamllint
 uv
 
 # Desktop apps
+dbx-desktop-bin              # AUR; DBX database client (Postgres, MySQL, SQLite, Redis, ...)
 artcraft-launcher-bin        # AUR; installs/updates the Craft apps as AppImages in ~/Applications
