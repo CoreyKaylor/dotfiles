@@ -234,6 +234,8 @@ stow_packages() {
     mkdir -p "$HOME/.config/systemd/user"
     # systemd skips a drop-in dir that is a symlink, so stow links the file instead.
     mkdir -p "$HOME/.config/systemd/user/rex.service.d"
+    # Real dir so stow links only init.lua and anything Rex writes beside it stays out of the repo.
+    mkdir -p "$HOME/.config/rex"
   fi
 
   for package in "${PACKAGES[@]}"; do

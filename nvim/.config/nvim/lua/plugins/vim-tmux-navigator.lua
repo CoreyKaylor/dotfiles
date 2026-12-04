@@ -1,6 +1,8 @@
 -- Seamless Ctrl-hjkl between Neovim and tmux.
--- Disabled inside herdr (herdr-splits owns navigation there).
-if vim.env.HERDR_ENV == '1' then
+-- Disabled inside herdr (herdr-splits owns navigation there) and directly
+-- inside Rex without tmux (user/keymaps.lua owns it there).
+local in_tmux = vim.env.TMUX and vim.env.TMUX ~= ''
+if vim.env.HERDR_ENV == '1' or (vim.env.REX_BLOCK and not in_tmux) then
   return {}
 end
 

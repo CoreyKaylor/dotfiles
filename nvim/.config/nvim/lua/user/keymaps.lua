@@ -5,7 +5,21 @@ vim.keymap.set('n', '<leader>-', vim.cmd.split) --horizontal split
 
 -- Plain window nav only outside herdr/tmux (plugins own C-hjkl there)
 local mux = vim.env.HERDR_ENV == '1' or (vim.env.TMUX and vim.env.TMUX ~= '')
-if not mux then
+local rex = not mux and vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= ''
+if rex then
+  -- Rex hands C-hjkl to nvim (~/.config/rex/init.lua); at the edge split,
+  -- pass focus back to the neighbouring Rex block.
+  local dirs = { h = 'left', j = 'down', k = 'up', l = 'right' }
+  for key, dir in pairs(dirs) do
+    vim.keymap.set('n', '<C-' .. key .. '>', function()
+      local win = vim.api.nvim_get_current_win()
+      vim.cmd.wincmd(key)
+      if vim.api.nvim_get_current_win() == win then
+        vim.system({ 'rex', 'focus', dir })
+      end
+    end, { desc = 'Navigate ' .. dir .. ' (nvim/rex)' })
+  end
+elseif not mux then
   vim.keymap.set('n', '<C-k>', '<C-w>k') --move up one window
   vim.keymap.set('n', '<C-j>', '<C-w>j') --move down one window
   vim.keymap.set('n', '<C-h>', '<C-w>h') --move left one window
