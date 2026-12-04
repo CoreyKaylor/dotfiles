@@ -230,6 +230,10 @@ stow_packages() {
   # .sample hooks) beside ours that must not land in the repo.
   if is_omarchy; then
     mkdir -p "$HOME/.config/hypr" "$HOME/.config/omarchy/plugins" "$HOME/.config/omarchy/hooks/theme-set.d"
+    # Real dir so `systemctl --user enable` writes its .wants/ links here, not into the repo.
+    mkdir -p "$HOME/.config/systemd/user"
+    # systemd skips a drop-in dir that is a symlink, so stow links the file instead.
+    mkdir -p "$HOME/.config/systemd/user/rex.service.d"
   fi
 
   for package in "${PACKAGES[@]}"; do
@@ -546,6 +550,33 @@ ensure_tailscale() {
   fi
 }
 
+# Rex (Superlogical's terminal multiplexer) comes from Superlogical's pacman
+# repo, not the Archfile: a fresh machine lacks the repo, and
+# `omarchy refresh pacman` / `omarchy channel set` rewrite /etc/pacman.conf and
+# drop it. Their install script adds the repo back and, on Omarchy, installs
+# rex without a full -Syu. The stowed rex.service.d drop-in puts the server on
+# the tailnet as <host>-rex; the first start needs a Tailscale sign-in.
+ensure_rex() {
+  is_omarchy || return 0
+
+  if ! has rex || ! grep -qxF 'Include = /etc/pacman.d/rex.conf' /etc/pacman.conf; then
+    info "Installing Rex from Superlogical's pacman repo..."
+    fetch_url https://pkgs.superlogical.com/rex/install.sh | sh
+  fi
+
+  # Enables rex.socket and lingering, so the server starts at boot.
+  systemctl --user daemon-reload
+  if ! systemctl --user is-enabled --quiet rex.socket; then
+    rex server install
+  fi
+
+  local login
+  login="$(rex server status 2>/dev/null | awk '$1 == "authenticate:" { print $2 }')"
+  if [[ -n "$login" ]]; then
+    info "Rex needs a Tailscale sign-in. Open: $login"
+  fi
+}
+
 # diffbandit.nvim ships a launcher script: `diffbandit` and `git diffbandit`.
 # It just starts nvim and runs :DiffBanditLaunch, so it uses whichever copy of
 # the plugin the nvim config loads; link it from the vim.pack-managed copy.
@@ -623,6 +654,7 @@ ensure_tpm
 ensure_ai_clis
 ensure_grok_bot
 ensure_tailscale
+ensure_rex
 ensure_docker
 ensure_herdr_plugin
 ensure_diffbandit_cli
