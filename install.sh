@@ -582,6 +582,28 @@ ensure_rex() {
   fi
 }
 
+# terminal-browser draws Chromium in the terminal with the kitty graphics
+# protocol, and works inside Rex. Run on a Rex server, it browses that machine's
+# localhost without a port forward. Its installer is user-local (~/.local) and
+# checks the download's SHA-256; TERMINAL_BROWSER_SKIP_SETUP skips `setup`,
+# which only installs agent skills. Usage telemetry and crash reports are on by
+# default, so turn both off.
+ensure_terminal_browser() {
+  local tb="$HOME/.local/bin/terminal-browser"
+
+  if [[ ! -x "$tb" ]]; then
+    info "Installing terminal-browser..."
+    fetch_url https://terminal-browser.sh/install | TERMINAL_BROWSER_SKIP_SETUP=1 bash
+  fi
+
+  local key
+  for key in telemetry.usage telemetry.crashReports; do
+    if [[ "$("$tb" config get "$key")" != off ]]; then
+      "$tb" config set "$key" off
+    fi
+  done
+}
+
 # diffbandit.nvim ships a launcher script: `diffbandit` and `git diffbandit`.
 # It just starts nvim and runs :DiffBanditLaunch, so it uses whichever copy of
 # the plugin the nvim config loads; link it from the vim.pack-managed copy.
@@ -660,6 +682,7 @@ ensure_ai_clis
 ensure_grok_bot
 ensure_tailscale
 ensure_rex
+ensure_terminal_browser
 ensure_docker
 ensure_herdr_plugin
 ensure_diffbandit_cli
