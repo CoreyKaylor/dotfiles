@@ -28,6 +28,7 @@ fi
 
 require_fnox
 ensure_global_op_provider
+ensure_global_daemon
 
 for dir in "$@"; do
   [[ -n "$dir" ]] || die "empty directory argument"

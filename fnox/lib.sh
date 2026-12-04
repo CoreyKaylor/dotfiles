@@ -34,6 +34,26 @@ ensure_global_op_provider() {
   info "Added 1Password provider \"op\" (vault $vault) to $config"
 }
 
+# The op CLI's app authorization lasts one terminal session and expires after
+# 10 idle minutes, so the shell hook would ask for a fingerprint all day. The
+# daemon caches resolved values in memory for 24h instead.
+ensure_global_daemon() {
+  local config
+  config="$(global_config_path)"
+
+  if grep -Eq '^\[daemon\]' "$config" 2>/dev/null; then
+    return
+  fi
+
+  cat >>"$config" <<'EOF'
+
+[daemon]
+enabled = true
+idle_timeout = "24h"
+EOF
+  info "Enabled the fnox daemon (24h secret cache) in $config"
+}
+
 ensure_worktree_config() {
   local dir="$1"
   local dest="$dir/fnox.toml"

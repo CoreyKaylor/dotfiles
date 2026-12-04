@@ -70,7 +70,7 @@ Secrets stay out of this repository. Do not commit plaintext secrets, encrypted 
 
 [fnox](https://fnox.jdx.dev/) injects secrets as environment variables. Values live in 1Password (vault `Dev`); `fnox.toml` files hold only references like `{ provider = "op", value = "myapp-staging/DATABASE_URL" }` — item `myapp-staging`, field `DATABASE_URL`. `~/.zshrc` runs `fnox activate zsh`, so secrets load when you enter a directory that has a `fnox.toml`, including any child of it, and each `cd` prints which names changed.
 
-fnox reads 1Password through the `op` CLI (`brew bundle` installs it). Turn on **Settings › Developer › Integrate with 1Password CLI** in the 1Password app so `op` unlocks with Touch ID. fnox batches every reference into one `op` call per directory.
+fnox reads 1Password through the `op` CLI (`brew bundle` installs it). Turn on **Settings › Developer › Integrate with 1Password CLI** in the 1Password app so `op` unlocks with Touch ID. fnox batches every reference into one `op` call per directory. The `op` CLI's app authorization lasts one terminal session and expires after 10 idle minutes (1Password does not let you change that), so `~/.config/fnox/config.toml` turns on the fnox daemon with `idle_timeout = "24h"`: the first `cd` into a project reads 1Password, and every shell after that is served from memory until the daemon sits idle for 24h or you log out. After rotating a secret, run `fnox get --refresh NAME` or `fnox daemon clear`.
 
 ### Adding a secret
 
@@ -110,7 +110,7 @@ just secrets-docs pull                              # on a new machine; never ov
 ```sh
 brew bundle                        # fnox, 1password-cli
 # 1Password app: sign in, enable CLI integration
-just secrets-worktree ~/Projects   # adds the "op" provider to ~/.config/fnox/config.toml
+just secrets-worktree ~/Projects   # adds the "op" provider and the 24h daemon cache to ~/.config/fnox/config.toml
 just secrets-docs pull
 cd ~/Projects/... && fnox list
 ```

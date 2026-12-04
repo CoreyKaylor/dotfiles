@@ -452,6 +452,9 @@ check_fnox_config() {
   info "  [providers.op]"
   info "  type = \"1password\""
   info "  vault = \"Dev\""
+  info "  [daemon]                  # cache secrets 24h instead of re-asking 1Password"
+  info "  enabled = true"
+  info "  idle_timeout = \"24h\""
 }
 
 # Docker comes from the Archfile. The group change applies at next login.
