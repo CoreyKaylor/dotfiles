@@ -236,6 +236,8 @@ stow_packages() {
     mkdir -p "$HOME/.config/systemd/user/rex.service.d"
     # Real dir so stow links only init.lua and anything Rex writes beside it stays out of the repo.
     mkdir -p "$HOME/.config/rex"
+    # Real dir so stow links only our scripts and other tools' binaries stay out of the repo.
+    mkdir -p "$HOME/.local/bin"
   fi
 
   for package in "${PACKAGES[@]}"; do
