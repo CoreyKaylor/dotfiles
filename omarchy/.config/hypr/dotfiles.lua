@@ -20,6 +20,10 @@ hl.config({
 
     touchpad = {
       natural_scroll = true, -- content follows your fingers
+      -- Scroll distance per swipe everywhere except terminals, which have their
+      -- own per-app rates. Omarchy's default is 0.4; lower is slower and also
+      -- shortens the coast after a flick. Tuned by feel against the Mac.
+      scroll_factor = 0.10,
       drag_3fg = 1,          -- three-finger drag (like macOS accessibility setting)
     },
   },
